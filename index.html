@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pl" data-w="1"><head><meta charset="utf-8">
+<title>Poranne wiadomości</title>
+<meta name="robots" content="noindex">
+<!-- Ikony: Lucide (licencja ISC). Obraz Ziemi: na podstawie zdjęć NASA. -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#040a16"><link rel="manifest" href="manifest.json"><link rel="icon" href="gazeta-192.png"><link rel="apple-touch-icon" href="gazeta-iphone.png"><meta name="apple-mobile-web-app-title" content="Wiadomości">
+<style>
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(r.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(r-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(b.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(b-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Figtree";font-weight:600;font-display:swap;src:url(f6.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:600;font-display:swap;src:url(f6-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Figtree";font-weight:800;font-display:swap;src:url(f8.woff2) format("woff2")}
+@font-face{font-family:"Figtree";font-weight:800;font-display:swap;src:url(f8-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C4,U+2C60-2C7F,U+A720-A7FF}
+:root{color-scheme:dark;--fs:20px;--r:20px;--head:"Figtree",Verdana,Arial,sans-serif;--body:"Atkinson Hyperlegible",Verdana,Arial,sans-serif}
+/* Tylko ciemne tło (życzenie właściciela, 29.12.2026) */
+:root[data-w="1"]{--sun:#ffd35c;--bg:#0a1424;--card:#142338;--ink:#f4f7fb;--soft:#b9c6da;--line:#26384f;--act:#a8d1ff;--onact:#0a1424;--main:#ffd35c;--now:#1f3a5c;--barbg:#101d30}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.55 var(--body);overflow-x:clip;overflow-wrap:break-word;padding-bottom:120px}
+header,main,footer{padding-inline:max(16px,calc(50vw - 560px))}
+header{position:relative;overflow:hidden}
+svg{flex:none}.ik{width:1.35em;height:1.35em;display:block}
+h1,h2,h3,#nazwa,.miasto b{font-family:var(--head)}
+#nazwa,h1,#im{margin:0}
+h2:focus{outline:0}
+button{font:700 clamp(15px,calc(var(--fs)*.95),19px)/1.2 var(--body);min-height:56px;padding:10px 20px;border-radius:var(--r);border:2px solid var(--act);background:var(--card);color:var(--act);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active{opacity:.75}
+button:focus-visible,a:focus-visible{outline:4px solid var(--main);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.glos{display:inline-flex;align-items:center;gap:10px}
+.on{background:var(--act);color:var(--onact)}
+nav,.pick{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;margin:20px 0 8px}
+nav button,.pick button{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 12px;min-height:64px;overflow-wrap:anywhere}
+/* Ostatni kafelek wypełnia rząd, żeby nie zostawała dziura */
+:is(nav,.pick) button:last-child:nth-child(odd){grid-column:1/-1}
+/* Archiwum: lista dni i pasek powrotu */
+.dni{display:grid;gap:10px}.dni button,.wroc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:64px;border:0;color:var(--ink)}
+.wroc{background:var(--main);color:#17161c;margin-top:14px;max-width:620px}.pick+.wroc{margin-top:10px}
+h2{display:flex;align-items:center;gap:12px;font-size:1.6em;line-height:1.15;margin:44px 0 16px}
+article{padding:22px 18px;border-radius:var(--r);background:var(--card);margin:0 0 14px}
+article.now{background:var(--now)}
+h3{font-size:1.28em;line-height:1.25;margin:0 0 10px;max-width:30em;text-wrap:pretty}
+article p{white-space:pre-line;margin:0 0 16px;max-width:36em}
+a{color:var(--act);text-underline-offset:3px;display:inline-block;padding-block:6px}
+footer{padding-top:32px;color:var(--soft);font-size:max(12px,.8em)}
+/* Trzy małe przyciski równej wielkości; przy dużym tekście jeden pod drugim */
+#opcje{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.4em),1fr));grid-auto-rows:1fr;gap:8px;max-width:600px;font-size:clamp(14px,calc(var(--fs)*.72),22px)}
+#opcje button{font-size:1em;min-height:48px;padding:6px 8px;border:1px solid var(--line);border-radius:14px;color:var(--soft)}
+#srcs{padding-left:1.2em}#srcs li{margin-bottom:14px}
+#bar{position:fixed;inset:auto 0 0 0;background:var(--barbg);border-top:1px solid var(--line);padding:8px max(8px,calc(50vw - 360px)) max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:2}
+#bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px;border:0;background:none;color:var(--ink);font-size:clamp(13px,calc(var(--fs)*.75),15px);min-height:62px;white-space:nowrap}
+#bar .ik{width:26px;height:26px}
+#bar #go{background:var(--main);color:#17161c}
+#bar #all{background:var(--act);color:var(--onact)}
+#msg{grid-column:1/-1;margin:0;font-size:18px;line-height:1.4;padding:4px 8px}
+dialog{width:min(640px,100%);max-width:none;max-height:100%;height:100%;margin:0 auto;border:0;padding:20px 16px 28px;background:var(--bg);color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#000a}dialog h2{margin:0;font-size:30px}#shut{width:100%;margin-top:20px}
+#ikona{margin-top:16px;display:flex;gap:10px;max-width:36rem}#ikona button{border-radius:18px}#ikona button,#ikd .duzy{width:100%;max-width:36rem;min-height:60px;font-size:20px;background:var(--sun);border-color:var(--sun);color:#14182b}#ikona #ikb{flex:1}#ikona #ikn{flex:none;width:60px;padding:0;display:grid;place-items:center;background:var(--card);border-color:var(--card);color:var(--ink)}
+#ikd p{margin:20px 0 12px}#ikw{display:flex;gap:12px}#ikw button{flex:1;min-height:68px;font-size:22px}
+#ikd ol{padding-left:1.3em;margin:8px 0}#ikd li::marker{font-weight:700}#ikd svg{display:block;width:100%;max-width:340px;height:auto;margin-bottom:28px}#ikx{width:100%;margin-top:24px}#ikc{display:block;margin-top:12px}
+#radm{margin:16px 0;min-height:1.5em}#rads{display:grid;gap:10px}
+#rads button{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;text-align:left;border:0;color:var(--ink);font-size:clamp(18px,var(--fs),28px)}#rads button.on{background:var(--act);color:var(--onact)}
+#radx{width:100%;margin-top:20px}
+.rzn{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:14px;background:var(--k);color:#101828;font:800 15px/1 var(--head)}
+#rpas{grid-column:1/-1;display:flex;align-items:center;gap:8px;background:#8fe3c0;border-radius:18px;padding:5px 6px;margin-bottom:6px}
+#bar #rpas button{min-height:56px;border-radius:16px;flex-direction:row}
+#bar #rop{flex:1;justify-content:flex-start;gap:12px;text-align:left;white-space:normal;padding:4px 6px}#rop>span:last-child{display:grid;line-height:1.2}
+#rop b{font-size:clamp(16px,var(--fs),22px)}#rop small{font-weight:400;font-size:clamp(13px,calc(var(--fs)*.7),16px);color:#1d4637}
+#bar #rop{color:#0a1424}#bar #rgr{flex:none;width:72px;background:#0a1424;color:#8fe3c0}#bar #rgr .ik{width:32px;height:32px}
+.rzn.logo{background:#fff;padding:4px;overflow:hidden}.rzn img{display:block;width:100%;height:100%;object-fit:contain}
+.gra body{padding-bottom:216px}
+#rads button>span:nth-child(2){flex:1}
+
+#radl{margin:18px 0 0;font-size:max(12px,.65em);color:var(--soft)}
+.rzn img[src*=tok]{transform:scale(1.6)}
+#bar #rzam{flex:none;width:48px;margin-left:10px;padding:0;color:#0a1424;border:2px solid #0a142455}#bar #rzam .ik{width:24px;height:24px}
+@media(max-width:360px){#rpas{gap:6px}#bar #rop{gap:8px;padding-inline:2px}#bar #rgr{width:60px}#bar #rzam{width:46px}}
+[hidden]{display:none!important}
+
+/* Pogoda, część wspólna */
+#wx{position:relative}
+.miasto b{white-space:nowrap;display:block;font-size:1em;line-height:1.2}
+.pory{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.pora{display:grid;justify-items:center;line-height:1.15;text-align:center}
+.pora i{font-style:normal;font-size:max(13px,.7em)}.pora svg{width:1.9em;height:1.9em;margin:2px 0}.pora strong{font-size:1.1em}
+
+/* Ziemia: obraz kuli, cień na krawędzi i warstwa połączeń */
+#glob{position:relative;width:var(--d);height:var(--d)}
+#glob>*{position:absolute}
+#kula,#glob .cien{inset:0;width:100%;height:100%;border-radius:50%}
+#luki{left:-15%;top:-15%;width:130%;height:130%}
+
+/* ===== 1. Ziemia nocą ===== */
+[data-w="1"]{--wsun:#ffd35c;--wcl:#cfdcf0;--wrain:#8cc4ff;--snow:#fff;--d:min(310px,80vw)}
+[data-w="1"] header{color:#fff;background:#040a16;padding-block:18px 16px}
+[data-w="1"] #glob{position:absolute;right:max(-84px,calc(50vw - 620px));top:-34px}
+[data-w="1"] #glob .cien{background:radial-gradient(circle at 42% 38%,#0000 52%,#040a1699 80%,#040a16e0 100%);box-shadow:0 0 22px 3px #58a6ff99,0 0 70px 10px #2f7be055,inset 0 0 16px 2px #7cc0ff99}
+[data-w="1"] header::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#040a16f2 22%,#040a1699 48%,#040a1600 72%);max-width:760px}
+[data-w="1"] .gora{position:relative;z-index:2;min-height:min(196px,52vw);max-width:min(68%,30em)}
+[data-w="1"] #nazwa{font-weight:600;font-size:clamp(15px,.9em,26px);line-height:1.3;color:#ffd35c}
+[data-w="1"] h1{font-size:min(clamp(22px,calc(var(--fs)*1.75),58px),9vw);font-weight:800;line-height:1.08;margin:4px 0 12px;letter-spacing:-.01em}
+[data-w="1"] h1 .dz{display:block}[data-w="1"] h1 .pz:nth-child(2){display:none}
+[data-w="1"] #im{line-height:1.35;font-size:.95em}[data-w="1"] #im b{display:block}
+[data-w="1"].duzy .gora{max-width:none}
+[data-w="1"] #wr{position:relative;z-index:2}[data-w="1"] #wx{z-index:2;background:#10203a;border-radius:18px;padding:2px 12px;margin-top:14px;max-width:620px}
+[data-w="1"] .miasto+.miasto{border-top:1px solid #2b3f60}[data-w="1"] .pora i{color:#c3d2e6}
+[data-w="1"] :is(nav,.pick) button{border:0;color:var(--ink);background:var(--card);padding:8px 8px 8px 10px;gap:8px;font-size:clamp(15px,calc(var(--fs)*.85),19px);overflow-wrap:normal}[data-w="1"].duzy :is(nav,.pick) button{flex-direction:column;align-items:flex-start}
+.kolo{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--k);color:#101828;flex:none}
+.kolo .ik{width:24px;height:24px}
+[data-w="1"] :is(nav,.pick) .on{background:var(--act);color:var(--onact)}
+[data-w="1"] .glos{border-radius:99px}
+[data-w="1"] .miasto{display:grid;grid-template-columns:minmax(5em,1fr) 3fr;gap:0 6px;align-items:center;padding:7px 0}
+[data-w="1"] .pora{grid-template-columns:auto auto;justify-content:center;column-gap:4px;align-items:center;text-align:left}[data-w="1"] .pora svg{width:1.6em;height:1.6em}
+[data-w="1"] .pora svg{grid-row:1/3}[data-w="1"] .pora i{grid-column:2;grid-row:1}[data-w="1"] .pora strong{grid-column:2;justify-self:start}
+[data-w="1"].duzy .miasto{grid-template-columns:1fr}
+[data-w="1"].duzy .pora{grid-template-columns:auto;justify-items:center;padding-top:4px}[data-w="1"].duzy .pora>*{grid-area:auto;justify-self:center}
+
+@media(min-width:700px){nav,.pick{grid-template-columns:repeat(4,1fr)!important}:is(nav,.pick) button:last-child:nth-child(n){grid-column:auto}:is(nav,.pick) button:last-child:nth-child(4n+3){grid-column:span 2}:is(nav,.pick) button:last-child:nth-child(4n+2){grid-column:span 3}:is(nav,.pick) button:last-child:nth-child(4n+1){grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+</style></head><body>
+<header><div id="glob" aria-hidden="true"><canvas id="kula"></canvas><i class="cien"></i><canvas id="luki"></canvas></div>
+<div class="gora"><p id="nazwa">Poranne wiadomości</p><h1 id="day">Dzisiejsze wydanie</h1><p id="upd">Wczytuję wiadomości…</p><p id="im" hidden></p></div>
+<div id="wx"></div><button id="wr" class="wroc" type="button" hidden></button></header>
+<main><section id="ikona" aria-label="Ikona na telefon" hidden><button id="ikb" type="button" aria-haspopup="dialog">Dodaj ikonę na telefon</button><button id="ikn" type="button" aria-label="Nie pokazuj więcej przycisku dodawania ikony"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></section>
+<dialog id="ikd" aria-labelledby="ikh"><h2 id="ikh">Dodaj ikonę na telefon</h2>
+<p>Jaki to telefon?</p>
+<div id="ikw"><button id="ika" type="button" aria-controls="ikpa">Android</button><button id="iki" type="button" aria-controls="ikpi">iPhone</button></div>
+<div id="ikpa" hidden><p id="ikt" role="status"></p><button id="ikz" class="duzy" type="button" hidden></button></div>
+<div id="ikpi" hidden><p id="iks" hidden>Najpierw proszę otworzyć tę stronę w przeglądarce Safari. <button id="ikc" type="button">Skopiuj adres strony</button></p>
+<ol>
+<li><p>Na dole ekranu, obok adresu strony, proszę nacisnąć znak z kreskami.</p>
+<svg viewBox="0 0 300 64" aria-hidden="true"><rect x="2" y="6" width="296" height="52" rx="26" fill="#d9dbe3"/><circle cx="34" cy="32" r="22" fill="#ffc53d"/><path d="M23 26h22M23 33h22M23 40h13" stroke="#14182b" stroke-width="3" stroke-linecap="round"/><text x="160" y="39" text-anchor="middle" font-size="19" fill="#14182b">adres strony</text><path d="M273 24a10 10 0 1 0 3 9M274 17v8h-8" fill="none" stroke="#14182b" stroke-width="2.5" stroke-linecap="round"/></svg></li>
+<li><p>Proszę wybrać „Udostępnij”. Jeśli ten znak widać od razu na dole ekranu, wystarczy nacisnąć go.</p>
+<svg viewBox="0 0 300 64" aria-hidden="true"><rect x="2" y="4" width="296" height="56" rx="14" fill="#d9dbe3"/><circle cx="36" cy="32" r="24" fill="#ffc53d"/><path d="M30 27h-5v18h22V27h-5M36 37V15M29 21l7-7 7 7" fill="none" stroke="#14182b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="76" y="39" font-size="20" fill="#14182b">Udostępnij</text></svg></li>
+<li><p>Proszę przesunąć listę w górę i wybrać „Do ekranu głównego”. Na niektórych iPhone’ach nazywa się to „Do ekranu początkowego”.</p>
+<svg viewBox="0 0 300 64" aria-hidden="true"><rect x="2" y="4" width="296" height="56" rx="14" fill="#d9dbe3"/><circle cx="36" cy="32" r="24" fill="#ffc53d"/><rect x="24" y="20" width="24" height="24" rx="6" fill="none" stroke="#14182b" stroke-width="3"/><path d="M36 26v12M30 32h12" stroke="#14182b" stroke-width="3" stroke-linecap="round"/><text x="76" y="39" font-size="20" fill="#14182b">Do ekranu głównego</text></svg></li>
+<li><p>W prawym górnym rogu proszę nacisnąć „Dodaj”. Ikona z gazetą pojawi się na ekranie telefonu.</p>
+<svg viewBox="0 0 300 64" aria-hidden="true"><rect x="2" y="4" width="296" height="56" rx="14" fill="#d9dbe3"/><image href="gazeta-iphone.png" x="16" y="13" width="38" height="38"/><text x="66" y="39" font-size="19" fill="#14182b">Wiadomości</text><rect x="206" y="12" width="82" height="40" rx="20" fill="#ffc53d"/><text x="247" y="39" text-anchor="middle" font-size="19" font-weight="700" fill="#14182b">Dodaj</text></svg></li>
+</ol></div>
+<button id="ikx" type="button">Zamknij</button></dialog>
+<nav id="nav" aria-label="Działy"></nav><div id="list"></div></main>
+<footer><div id="opcje"><button id="pace" type="button">Czytaj wolniej</button><button id="srcb" type="button" aria-expanded="false" aria-controls="srcs">Pokaż źródła</button></div>
+<ul id="srcs" hidden></ul></footer>
+<div id="bar"><p id="msg" role="status" hidden></p>
+<button id="go" type="button" aria-haspopup="dialog"></button><button id="all" type="button"></button>
+<button id="minus" type="button" aria-label="Mniejszy tekst"></button><button id="plus" type="button" aria-label="Większy tekst"></button></div>
+<dialog id="menu" aria-labelledby="mt"><h2 id="mt">Wybierz dział</h2><div class="pick" id="mp"></div><button id="wrm" class="wroc" type="button" hidden></button><button id="shut" type="button">Zamknij</button></dialog>
+<dialog id="rad" aria-labelledby="radh"><h2 id="radh"></h2><p id="radm" role="status"></p><div id="rads"></div><button id="radx" type="button">Wróć do wiadomości</button><p id="radl">Logo: Wikimedia Commons. Radio ZET (Eurozet), RMF Classic i TOK FM na licencji CC BY-SA 4.0.</p></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),mk=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const IK={"archive": "<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /> <path d=\"M10 12h4\" />", "undo-2": "<path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\" />", "car": "<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /> <circle cx=\"7\" cy=\"17\" r=\"2\" /> <path d=\"M9 17h6\" /> <circle cx=\"17\" cy=\"17\" r=\"2\" />", "calendar-days": "<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" /> <path d=\"M8 14h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M16 14h.01\" /> <path d=\"M8 18h.01\" /> <path d=\"M12 18h.01\" /> <path d=\"M16 18h.01\" />", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\" />", "flag": "<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\" />", "landmark": "<path d=\"M10 18v-7\" /> <path d=\"M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z\" /> <path d=\"M14 18v-7\" /> <path d=\"M18 18v-7\" /> <path d=\"M3 22h18\" /> <path d=\"M6 18v-7\" />", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /> <path d=\"M2 12h20\" />", "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />", "coins": "<circle cx=\"8\" cy=\"8\" r=\"6\" /> <path d=\"M18.09 10.37A6 6 0 1 1 10.34 18\" /> <path d=\"M7 6h1v4\" /> <path d=\"m16.71 13.88.7.71-2.82 2.82\" />", "heart-pulse": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /> <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />", "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "trophy": "<path d=\"M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978\" /> <path d=\"M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978\" /> <path d=\"M18 9h1.5a1 1 0 0 0 0-5H18\" /> <path d=\"M4 22h16\" /> <path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\" /> <path d=\"M6 9H4.5a1 1 0 0 1 0-5H6\" />", "tv": "<path d=\"m17 2-5 5-5-5\" /> <rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\" />", "clapperboard": "<path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z\" /> <path d=\"m6.2 5.3 3.1 3.9\" /> <path d=\"m12.4 3.4 3.1 4\" /> <path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\" />", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />", "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /> <rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />", "volume-2": "<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" /> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" />", "square": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />", "a-arrow-down": "<path d=\"m14 12 4 4 4-4\" /> <path d=\"M18 16V7\" /> <path d=\"m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16\" /> <path d=\"M3.304 13h6.392\" />", "a-arrow-up": "<path d=\"m14 11 4-4 4 4\" /> <path d=\"M18 16V7\" /> <path d=\"m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16\" /> <path d=\"M3.304 13h6.392\" />"},
+ DZ={'Najważniejsze':['star','#ffe07a'],'Polska':['flag','#ffadad'],'Polityka':['landmark','#d3c6ff'],'Świat':['globe','#9fdcff'],'Geopolityka i konflikty':['shield','#ffc09a'],'Finanse':['coins','#b4eba6'],'Zdrowie i nauka':['heart-pulse','#ffb5d3'],'Technologia':['smartphone','#a6e8e4'],'Sport':['trophy','#ffd980'],'Sport w TV':['tv','#b9cbff'],'Filmy i seriale':['clapperboard','#e6bcf5'],'Ciekawostki':['lightbulb','#eceb8a'],'Motoryzacja':['car','#ffb3a1'],'Kartka z kalendarza':['calendar-days','#e3cdb5'],'Archiwum':['archive','#c5d0de']},
+ ik=n=>{const t=document.createElement('template');t.innerHTML='<svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IK[n]+'</svg>';return t.content.firstChild},
+ z=(b,i,t)=>{b.replaceChildren(ik(i),mk('span',t))},
+ dzial=(b,nazwa)=>{const[i,k]=DZ[nazwa]||['star','#dddddd'],o=mk('span',null,'kolo');o.append(ik(i));b.style.setProperty('--k',k);b.replaceChildren(o,mk('span',nazwa))};
+z($('go'),'layout-grid','Działy');z($('minus'),'a-arrow-down','Mniejszy');z($('plus'),'a-arrow-up','Większy');
+const mem={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+
+// Wielkość tekstu
+const sizes=[12,14,16,18,20,24,28,33,39];let si=sizes.indexOf(+mem.get('fs'));if(si<0)si=sizes.indexOf(20);
+const size=()=>{document.documentElement.style.setProperty('--fs',sizes[si]+'px');$('minus').disabled=si===0;$('plus').disabled=si===sizes.length-1;document.documentElement.classList.toggle('duzy',sizes[si]>=24)};
+$('minus').onclick=()=>{si=Math.max(0,si-1);mem.set('fs',sizes[si]);size()};
+$('plus').onclick=()=>{si=Math.min(sizes.length-1,si+1);mem.set('fs',sizes[si]);size()};
+size();
+
+// Czytanie na głos: nagrania przygotowane rano, a gdy ich nie ma, polski głos urządzenia
+const syn=window.speechSynthesis;let run=0,cur=null,keep=null,items=[],slow=mem.get('slow')==='1';
+const au=new Audio(),files={};let rec=null,until=0,whole=false;au.preload='auto';
+// Pół sekundy ciszy: telefon pozwala na dźwięk tylko od razu po dotknięciu, a nagranie dopiero się wczytuje
+const hush=()=>{const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+ w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))};
+const quiet=hush();
+const msg=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
+const voices=()=>{try{return syn?syn.getVoices():[]}catch{return[]}};
+voices();
+const polish=()=>voices().filter(v=>/^pl([-_]|$)/i.test(v.lang)).sort((a,b)=>b.localService-a.localService)[0];
+const pace=()=>{$('pace').textContent=slow?'Zwykłe tempo':'Czytaj wolniej'};
+$('pace').onclick=()=>{slow=!slow;mem.set('slow',slow?'1':'0');au.playbackRate=slow?.8:1;pace()};pace();
+const paint=()=>{for(const it of items){const on=cur===it;it.el.classList.toggle('now',on);it.btn.classList.toggle('on',on);z(it.btn,on?'square':'volume-2',on?'Zatrzymaj czytanie':'Przeczytaj na głos')}
+ z($('all'),cur?'square':'volume-2',cur?'Zatrzymaj':'Czytaj');$('all').classList.toggle('on',!!cur)};
+const stop=()=>{run++;cur=null;keep=null;until=0;au.pause();if(syn&&(syn.speaking||syn.pending))syn.cancel();paint()};
+// Krótkie zdania, bo długie wypowiedzi przeglądarki potrafią urwać
+const parts=t=>(t.match(/[^.!?]+(?:[.!?]+(?!\s)[^.!?]+)*[.!?]*\s*/g)||[t]).map(s=>s.trim()).filter(Boolean);
+const read=(queue,all)=>{
+ if(!rec||rec.bad)return speak(queue,all);
+ const r=rec,me=(stop(),run),first=queue[0];whole=!!all;cur=first;paint();msg('Wczytuję nagranie…');
+ if(whole)first.el.scrollIntoView({block:'start'});
+ au.src=quiet;au.play().catch(()=>{});
+ const fail=()=>{if(me!==run)return;delete files[r.file];r.bad=true;stop();speak(queue,all)};
+ (files[r.file]??=fetch(r.file,{cache:'no-cache'}).then(x=>{if(!x.ok)throw 0;return x.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mpeg'})))).then(u=>{
+  if(me!==run)return;
+  au.onerror=fail;
+  au.onloadedmetadata=()=>{if(me!==run)return;au.currentTime=r.times[first.n][0];au.defaultPlaybackRate=au.playbackRate=slow?.8:1;
+   until=whole?Infinity:r.times[first.n][1];
+   au.play().then(()=>{if(me===run)msg('')},()=>{if(me===run){stop();msg('Proszę nacisnąć jeszcze raz, żeby włączyć czytanie.')}})};
+  au.src=u}).catch(fail)};
+// Pilnuje końca wiadomości i podświetla tę, która jest teraz czytana
+const tick=()=>{if(!cur||!until||!rec)return;const t=au.currentTime;
+ if(t>=until){stop();return}
+ if(whole){const n=rec.times.findIndex(x=>t<x[1]);if(n>=0&&items[n]!==cur&&t>=rec.times[n][0]){cur=items[n];paint();cur.el.scrollIntoView({block:'start'})}}};
+au.ontimeupdate=tick;
+au.onended=()=>{if(!until)return;const w=whole;stop();if(w)$('koniec').scrollIntoView({block:'start'})};
+const speak=(queue,whole)=>{
+ const busy=!!cur;stop();msg('');
+ if(!syn||!window.SpeechSynthesisUtterance){msg('Tu nie da się czytać na głos. Proszę otworzyć tę stronę w przeglądarce Chrome albo Safari.');return}
+ const vs=voices(),v=polish();
+ if(vs.length&&!v){msg('W tym urządzeniu brakuje polskiego głosu. Można go dodać w ustawieniach telefonu, szukając hasła „zamiana tekstu na mowę”.');return}
+ const me=run;let started=false;
+ const line=[];for(const it of queue)for(const s of[it.title+(/[.!?]$/.test(it.title)?'':'.'),...parts(it.text)])line.push([it,s]);
+ const next=i=>{
+  if(me!==run)return;
+  if(i>=line.length){stop();if(whole)$('koniec').scrollIntoView({block:'start'});return}
+  const[it,s]=line[i];
+  if(cur!==it){cur=it;paint();if(whole)it.el.scrollIntoView({block:'start'})}
+  const u=keep=new SpeechSynthesisUtterance(s);u.lang='pl-PL';if(v)u.voice=v;u.rate=slow?.75:.95;
+  u.onstart=()=>{started=true};
+  u.onend=()=>next(i+1);
+  u.onerror=()=>{if(me===run){stop();msg('Nie udało się przeczytać na głos. Proszę spróbować jeszcze raz.')}};
+  syn.speak(u)};
+ // Android gubi wypowiedź zleconą tuż po przerwaniu poprzedniej
+ if(busy)setTimeout(next,150,0);else next(0);
+ setTimeout(()=>{if(me===run&&!started&&cur){stop();msg('Głos się nie włączył. Proszę sprawdzić głośność albo otworzyć stronę w Chrome lub Safari.')}},10000)};
+$('all').onclick=()=>cur?stop():read(items,true);
+addEventListener('pagehide',()=>{au.pause();if(syn)syn.cancel()});
+
+// Ikony pogody
+const OPIS={slonce:'słońce',przejasnienia:'trochę słońca, trochę chmur',chmury:'chmury',deszcz:'deszcz',snieg:'śnieg',mgla:'mgła',burza:'burza'};
+const ikona=(k,noc)=>{
+ const kol='stroke-width="2.4" stroke-linecap="round" fill="none"',cl=y=>`<path transform="translate(0 ${y})" d="M9 21a5.5 5.5 0 0 1 .6-11A7.5 7.5 0 0 1 24 11.200a5 5 0 0 1-.6 9.800z" fill="var(--wcl)"/>`,
+  sl=(x,y,q)=>`<g transform="translate(${x} ${y}) scale(${q})" stroke="var(--wsun)" ${kol}><circle r="5.500" fill="var(--wsun)"/><path d="M0-12v2.500M0 12v-2.500M-12 0h2.500M12 0h-2.500M-8.500-8.500l1.800 1.800M8.500 8.500l-1.800-1.800M-8.500 8.500l1.800-1.800M8.500-8.500l-1.800 1.800"/></g>`,
+  ks=(x,y,q)=>`<path transform="translate(${x} ${y}) scale(${q})" d="M3-10A10 10 0 1 0 10 4 8.500 8.500 0 0 1 3-10z" fill="var(--wsun)"/>`,s=noc?ks:sl;
+ const w={slonce:()=>s(16,16,1.150),przejasnienia:()=>s(21,11,.8)+cl(6),chmury:()=>cl(1),
+  deszcz:()=>cl(-4)+`<path class="rusz" d="M10 21l-2 6M17 21l-2 6M24 21l-2 6" stroke="var(--wrain)" ${kol}/>`,
+  snieg:()=>cl(-4)+'<g class="rusz" fill="var(--snow)"><circle cx="9" cy="22" r="2"/><circle cx="16" cy="25" r="2"/><circle cx="23" cy="22" r="2"/><circle cx="11" cy="28" r="2"/><circle cx="21" cy="28" r="2"/></g>',
+  mgla:()=>`<path d="M5 9h22M8 15h20M4 21h21M9 27h17" stroke="var(--wcl)" ${kol}/>`,
+  burza:()=>cl(-4)+'<path d="M17 18l-5 7h4l-2 6 7-8h-4l3-5z" fill="var(--wsun)"/>'};
+ return `<svg viewBox="0 0 32 32" aria-hidden="true">${(w[k]||w.chmury)()}</svg>`};
+
+// Obracająca się Ziemia z miastami i połączeniami między nimi
+const RAD=Math.PI/180,MIA=[[52.2,21],[51.5,0],[40.7,-74],[35.7,139.7],[-33.9,151],[50.4,30.5],[30,31],[28.6,77],[-23,-43],[39.9,116],[-1.3,36.8],[19.4,-99],[25,55],[1.3,104],[-26,28],[48.8,2.3],[37.8,-122],[64,-22]]
+ .map(([a,o])=>[Math.cos(a*RAD)*Math.cos(o*RAD),Math.cos(a*RAD)*Math.sin(o*RAD),Math.sin(a*RAD)]);
+const ST={obraz:'ziemia.jpg',luk:'#ffe9a8',pkt:'#ffd35c',pol:34};
+const tekst={};let stoi=matchMedia('(prefers-reduced-motion:reduce)').matches,widac=true,klatka=0,dlug=24,kula=null,loty=[],czas=0,odstep=33,koszt=0;
+const wczytaj=async s=>{if(tekst[s])return tekst[s];const o=await fetch(s);if(!o.ok)throw 0;const i=await createImageBitmap(await o.blob()),c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);return tekst[s]={w:i.width,h:i.height,p:new Uint32Array(x.getImageData(0,0,i.width,i.height).data.buffer)}};
+const uloz=async()=>{
+ const s=ST,css=$('kula').clientWidth;if(!css)return;
+ const D=Math.min(460,Math.round(css*Math.min(2,devicePixelRatio||1))),R=D/2,f=s.pol*RAD,sf=Math.sin(f),cf=Math.cos(f);
+ const t=await wczytaj(s.obraz).catch(()=>null);if(!t)return;
+ $('kula').width=$('kula').height=D;const L=Math.round(D*1.3);$('luki').width=$('luki').height=L;
+ kula={s,D,R,L,sf,cf,t,k:$('kula').getContext('2d'),l:$('luki').getContext('2d')};
+  // Dla każdego punktu koła raz liczymy miejsce na mapie; w ruchu zmienia się tylko długość geograficzna
+  const gdzie=[],wiersz=[],kol=[];
+  for(let y=0;y<D;y++)for(let x=0;x<D;x++){const a=(x+.5-R)/R,b=-(y+.5-R)/R,q=a*a+b*b;if(q>1)continue;const c=Math.sqrt(1-q);
+   gdzie.push(y*D+x);wiersz.push(Math.min(t.h-1,(.5-Math.asin(c*sf+b*cf)/Math.PI)*t.h|0)*t.w);kol.push((Math.atan2(a,c*cf-b*sf)/(2*Math.PI)+1.5)*t.w)}
+  Object.assign(kula,{gdzie:Uint32Array.from(gdzie),wiersz:Uint32Array.from(wiersz),kol:Float32Array.from(kol),im:kula.k.createImageData(D,D)});kula.px=new Uint32Array(kula.im.data.buffer)
+ if(!loty.length)loty=[{a:0,b:2,t:1.1},{a:15,b:7,t:.6},{a:0,b:10,t:.8}];
+ rysuj();graj()};
+// Punkt na kuli -> miejsce na ekranie
+const rzut=(p,w=1)=>{const o=dlug*RAD,x=p[1]*Math.cos(o)-p[0]*Math.sin(o),q=p[0]*Math.cos(o)+p[1]*Math.sin(o),{sf,cf}=kula;return[x*w,(cf*p[2]-sf*q)*w,(sf*p[2]+cf*q)*w]};
+const rysuj=()=>{
+ const{s,D,R,L,k,l}=kula;
+ {const{gdzie,wiersz,kol,px,im,t}=kula,p=t.p,w=t.w,d=dlug/360*w+w;for(let i=0;i<gdzie.length;i++)px[gdzie[i]]=p[wiersz[i]+((kol[i]+d)%w|0)];k.putImageData(im,0,0)}
+ l.clearRect(0,0,L,L);const c=L/2,u=R/115,akc=s.luk,pk=s.pkt;
+ l.lineCap='round';
+ const punkt=(x,y,r,o)=>{l.globalAlpha=o;l.beginPath();l.arc(c+x*R,c-y*R,r*u,0,7);l.fill()};
+ l.fillStyle=pk;for(const m of MIA){const[x,y,z]=rzut(m);if(z>.08)punkt(x,y,1.900,1)}
+ for(const f of loty){const A=MIA[f.a],B=MIA[f.b],kat=Math.acos(Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])),sk=Math.sin(kat),wys=.05+.1*kat;
+  const na=q=>{const a=Math.sin((1-q)*kat)/sk,b=Math.sin(q*kat)/sk;return rzut(A.map((v,i)=>v*a+B[i]*b),1+wys*Math.sin(Math.PI*q))};
+  if(f.t<=0)continue;const g=Math.min(1,f.t),zn=f.t>1.6?Math.max(0,1-(f.t-1.6)/.6):1;l.strokeStyle=akc;l.lineWidth=2*u;l.globalAlpha=.9*zn;l.beginPath();let pi=0;
+  for(let i=0;i<=26;i++){const[x,y,z]=na(g*i/26),w=z>0||x*x+y*y>1;if(w){pi?l.lineTo(c+x*R,c-y*R):l.moveTo(c+x*R,c-y*R)}pi=w}l.stroke();
+  l.fillStyle=pk;if(g<1){const[x,y,z]=na(g);if(z>0||x*x+y*y>1)punkt(x,y,3.4,1)}
+  else{const[x,y,z]=rzut(B);if(z>.05){punkt(x,y,3,zn);const q=(f.t-1)/1.2;l.strokeStyle=pk;l.globalAlpha=Math.max(0,1-q);l.lineWidth=2*u;l.beginPath();l.arc(c+x*R,c-y*R,(3+q*13)*u,0,7);l.stroke()}}}
+ l.globalAlpha=1};
+const krok=t=>{klatka=0;if(stoi||!widac||document.hidden||!kula)return;klatka=requestAnimationFrame(krok);
+ const m=t-czas;if(m<odstep)return;czas=t;const dt=Math.min(100,m)/1000;dlug=(dlug-dt*3.2)%360;
+ for(const f of loty)f.t+=dt*.5;
+ loty=loty.filter(f=>f.t<2.2);
+ while(loty.length<3){const vis=MIA.map((v,i)=>i).filter(i=>rzut(MIA[i])[2]>.25),a=vis[Math.random()*vis.length|0]??0,b=vis.filter(i=>i!==a&&Math.abs(MIA[i][0]*MIA[a][0]+MIA[i][1]*MIA[a][1]+MIA[i][2]*MIA[a][2])<.96);loty.push({a,b:b[Math.random()*b.length|0]??(a+1)%MIA.length,t:-Math.random()*.8});}
+ const s=performance.now();rysuj();koszt=koszt*.9+(performance.now()-s)*.1;odstep=koszt>14?80:koszt>8?50:33};
+const graj=()=>{if(!klatka&&!stoi&&widac&&kula){czas=performance.now();klatka=requestAnimationFrame(krok)}};
+new IntersectionObserver(e=>{widac=e[0].isIntersecting;graj()}).observe($('glob'));
+document.addEventListener('visibilitychange',graj);
+let szer=0;new ResizeObserver(()=>{const w=$('kula').clientWidth;if(w!==szer){szer=w;uloz()}}).observe($('kula'));
+uloz();
+
+// Treść wydania
+// Wydania z poprzednich dni leżą w archiwum/DATA/; ich listę daje archiwum.json (najnowsze pierwsze, najwyżej 7)
+let dzis=null,dni=[];
+const slownie=x=>{const[y,m,dd]=x.split('-').map(Number),t=new Date(y,m-1,dd).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});return t[0].toUpperCase()+t.slice(1)};
+const wroc=()=>{$('menu').close();if(history.state?.arch)history.back();else show(dzis)};
+for(const b of[$('wr'),$('wrm')]){z(b,'undo-2','Wróć do dzisiejszego wydania');b.onclick=wroc}
+addEventListener('popstate',()=>{if(dzis&&!$('wr').hidden){$('menu').close();show(dzis);scrollTo({top:0,behavior:'instant'})}});
+const dzien=(x,b)=>{b.disabled=true;msg('Wczytuję wydanie…');
+ fetch(`archiwum/${x}/news.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  for(const s of d.sections)if(s.audio)s.audio.file=`archiwum/${x}/`+s.audio.file;
+  msg('');try{if(!history.state?.arch)history.pushState({arch:1},'')}catch{}
+  show(d);scrollTo({top:0,behavior:'instant'})}).catch(()=>{b.disabled=false;msg('Nie udało się wczytać tego dnia. Proszę spróbować za chwilę.')})};
+const show=d=>{
+ const arch=d!==dzis,ILE=d.sections.length;
+ $('nazwa').textContent=arch?'Archiwum':'Poranne wiadomości';$('wr').hidden=$('wrm').hidden=!arch;$('wx').hidden=arch;$('im').hidden=true;$('im').replaceChildren();$('nav').replaceChildren();
+ const txt=slownie(d.date);
+ const[tyg,num,mies]=txt.replace(',','').split(' ');$('day').replaceChildren(mk('span',tyg,'dz'),mk('span',', ','pz'),mk('span',num,'nr'),mk('span','\u00a0','pz'),mk('span',mies,'ms'));
+ $('upd').hidden=true;
+ if(!arch&&d.namedays&&d.namedays.length){$('im').append(mk('b','Imieniny: '),d.namedays.join(', '));$('im').hidden=false}
+ if(d.weather&&!arch){
+  const pory=[['rano','Rano'],['dzien','Dzień'],['noc','Noc']],pogoda=()=>{
+   $('wx').replaceChildren();
+   d.weather.cities.forEach(c=>{const w=mk('div',null,'miasto'),box=mk('div',null,'pory');w.append(mk('b',c.name));
+    for(const[k,n]of pory){const x={...c[k]};const s=mk('div',null,'pora');s.append(mk('i',n));s.insertAdjacentHTML('beforeend',ikona(x.ikona,k==='noc'));s.append(mk('strong',String(x.temp).replace('-','\u2212')+'°'));
+     s.setAttribute('role','img');s.setAttribute('aria-label',n+': '+(OPIS[x.ikona]||'')+', temperatura '+x.temp);box.append(s)}
+    w.append(box);$('wx').append(w)});};
+  pogoda()}
+ // Źródła są tylko na samym dole i dopiero po naciśnięciu przycisku, żeby nikt nie wyszedł z panelu przypadkiem
+ const sources=s=>{
+  $('srcs').replaceChildren();$('srcs').hidden=true;$('srcb').textContent='Pokaż źródła';$('srcb').setAttribute('aria-expanded',false);
+  const rows=s.items.map(a=>[a.title,a.sources]);
+  if(!arch&&d.weather&&d.weather.source)rows.push(['Pogoda',[{name:'Prognoza',url:d.weather.source}]]);
+  for(const[t,list]of rows){const li=mk('li',t+': ');
+   list.forEach((q,i)=>{if(i)li.append(', ');if(/^https:\/\//.test(q.url)){const l=mk('a',q.name);l.href=q.url;l.target='_blank';l.rel='noopener';li.append(l)}else li.append(q.name)});
+   $('srcs').append(li)}};
+ $('srcb').onclick=()=>{const h=$('srcs').hidden=!$('srcs').hidden;$('srcb').textContent=h?'Pokaż źródła':'Ukryj źródła';$('srcb').setAttribute('aria-expanded',!h)};
+ const buttons=(box,here,mark)=>{box.replaceChildren();[...d.sections,{name:'Archiwum'}].forEach((s,i)=>{if(box!==$('mp')&&i===here)return;
+  const b=mk('button',null,i===mark?'on':'');dzial(b,s.name);b.type='button';if(i===here)b.setAttribute('aria-current','true');
+  b.onclick=()=>{$('menu').close();open(i,true)};box.append(b)})};
+ $('go').onclick=()=>{$('menu').showModal();$('menu').scrollTop=0};
+ $('shut').onclick=()=>$('menu').close();
+ // Na ekranie jest zawsze jeden dział
+ const open=(n,scroll)=>{
+  stop();msg('');const wA=n===ILE;items=[];rec=wA?null:d.sections[n].audio||null;$('list').replaceChildren();$('all').disabled=wA;$('srcb').hidden=wA;$('srcs').hidden=true;
+  [...$('nav').children].forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-pressed',i===n)});
+  const s=wA?{name:'Archiwum',items:[]}:d.sections[n],h=mk('h2');dzial(h,s.name);$('list').style.setProperty('--k',(DZ[s.name]||[0,'#ddd'])[1]);h.tabIndex=-1;$('list').append(h);
+  for(const a of s.items){
+   const el=mk('article'),btn=mk('button',null,'glos'),it={title:a.title,text:a.text,n:items.length,el,btn};
+   z(btn,'volume-2','Przeczytaj na głos');btn.type='button';btn.setAttribute('aria-label','Przeczytaj na głos: '+a.title);btn.onclick=()=>cur===it?stop():read([it]);
+   el.append(mk('h3',a.title),mk('p',a.text),btn);$('list').append(el);items.push(it)}
+  if(wA){
+   const box=mk('div',null,'dni');if(arch){const b=mk('button');b.type='button';z(b,'undo-2','Dzisiejsze wydanie');b.onclick=wroc;box.append(b)}
+   for(const x of dni){const b=mk('button',null,arch&&x===d.date?'on':'');b.type='button';z(b,'calendar-days',slownie(x));b.onclick=()=>dzien(x,b);box.append(b)}
+   $('list').append(mk('p',dni.length?'Proszę wybrać dzień.':'Tu będą wydania z ostatnich 7 dni. Pierwsze pojawi się rano.'),box);
+   buttons($('mp'),n,n);if(scroll){h.scrollIntoView({block:'start',behavior:'instant'});h.focus({preventScroll:true})}return}
+  // Wybór kolejnego działu na końcu listy; następny jest wyróżniony
+  const e=mk('h2','Wybierz kolejny dział'),box=mk('div',null,'pick');e.id='koniec';
+  buttons(box,n,(n+1)%ILE);$('list').append(e,box);
+  buttons($('mp'),n,n);sources(s);
+  if(scroll){h.scrollIntoView({block:'start',behavior:'instant'});h.focus({preventScroll:true})}};
+ [...d.sections,{name:'Archiwum'}].forEach((s,n)=>{const b=mk('button');dzial(b,s.name);b.type='button';b.onclick=()=>open(n,true);$('nav').append(b)});
+ open(0);
+};
+const lista=fetch('archiwum.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(x=>x.dni||[],()=>[]);
+fetch('news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{dzis=d;show(d);lista.then(x=>{dni=x.filter(y=>y<d.date).slice(0,7)})}).catch(()=>{$('upd').textContent='Nie udało się wczytać wiadomości. Proszę odświeżyć stronę za chwilę.'});
+
+// „Dodaj ikonę na telefon”: wybór Android / iPhone (strona.py dokleja to do wersji na GitHubie)
+{const d=$('ikd'),z=$('ikz'),t=$('ikt'),ua=navigator.userAgent,brands=navigator.userAgentData?.brands;
+const android=/Android/.test(ua),iphone=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+const chrome=android&&(brands?brands.some(x=>x.brand==='Google Chrome'):/Chrome\//.test(ua)&&!/; wv\)|SamsungBrowser|EdgA|OPR|YaBrowser|HuaweiBrowser|FBA[NV]|Instagram/.test(ua));
+const safari=/Version\/[\d.]+.*Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBA[NV]|Instagram/.test(ua);
+const t0=Date.now();let ready=null,timer=0,added=false;
+const say=(x,btn)=>{t.textContent=x;z.hidden=!btn;if(btn)z.textContent=btn};
+const hand='Proszę nacisnąć trzy kropki w rogu ekranu i wybrać „Dodaj do ekranu głównego” albo „Otwórz w Chrome”.';
+const halt=()=>{clearInterval(timer);timer=0};
+const offer=()=>say('Teraz wystarczy nacisnąć przycisk i potwierdzić w okienku.','Dodaj ikonę');
+const wait=()=>{const at=Date.now(),step=()=>{
+  // Chrome pozwala dodać ikonę dopiero po dotknięciu strony i pół minucie na niej
+  const s=Math.ceil((Math.max(t0+32e3,at+5e3)-Date.now())/1e3);
+  if(s>0)say('Przygotowuję ikonę. Proszę poczekać jeszcze '+s+' s.');
+  else if(s>-12)say('Jeszcze chwilka…');
+  else{halt();say(hand)}};
+ halt();timer=setInterval(step,1000);step()};
+const pick=n=>{halt();$('ikpa').hidden=n!=='a';$('ikpi').hidden=n!=='i';
+ for(const[b,k]of[['ika','a'],['iki','i']]){$(b).classList.toggle('on',n===k);$(b).setAttribute('aria-pressed',n===k)}
+ if(n!=='a')return;
+ if(added)say('Gotowe. Ikona z gazetą jest na ekranie telefonu.');
+ else if(!android)say('Proszę otworzyć tę stronę na telefonie z Androidem i tam nacisnąć „Dodaj ikonę na telefon”.');
+ else if(!chrome)say('Ikonę dodaje przeglądarka Chrome. Proszę otworzyć w niej tę stronę i znowu nacisnąć „Dodaj ikonę na telefon”.','Otwórz w Chrome');
+ else if(ready)offer();else wait()};
+const hide=()=>{$('ikona').hidden=true};
+// Kto zamknie przycisk krzyżykiem albo otworzy adres z ?ikona=nie, nie zobaczy go więcej w tej przeglądarce; zostaje na dole strony
+let nie=mem.get('ikonanie')==='1';const adr=new URL(location.href),low=mk('button','Dodaj ikonę na telefon');low.type='button';low.id='ikf';low.hidden=true;$('pace').before(low);
+const never=()=>{nie=true;mem.set('ikonanie','1');hide();low.hidden=false};
+if(adr.searchParams.get('ikona')==='nie'){never();adr.searchParams.delete('ikona');try{history.replaceState(null,'',adr)}catch{}}
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)low.hidden=true;
+if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){
+ $('ikona').hidden=nie||chrome&&mem.get('ikona')==='1';low.hidden=!nie;
+ $('iks').hidden=!iphone||safari;
+ // To zdarzenie oznacza, że Chrome pozwala dodać ikonę i że jej jeszcze nie ma
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ready=e;added=false;mem.set('ikona','0');$('ikona').hidden=nie;
+  if(d.open&&!$('ikpa').hidden){halt();offer()}});
+ addEventListener('appinstalled',()=>{halt();added=true;mem.set('ikona','1');hide();say('Gotowe. Ikona z gazetą jest na ekranie telefonu.')});
+ if(chrome)navigator.getInstalledRelatedApps?.().then(a=>{if(a.length&&!ready){mem.set('ikona','1');hide()}}).catch(()=>{});
+ $('ikn').onclick=()=>{never();$('nav').firstElementChild?.focus({preventScroll:true})};
+ $('ikb').onclick=low.onclick=()=>{d.showModal();d.scrollTop=0;pick(android?'a':iphone?'i':'')};
+ $('ika').onclick=()=>pick('a');$('iki').onclick=()=>pick('i');
+ $('ikx').onclick=()=>d.close();d.addEventListener('close',halt);
+ $('ikc').onclick=()=>navigator.clipboard.writeText(location.origin+location.pathname).then(()=>{$('ikc').textContent='Adres skopiowany. Proszę wkleić go w Safari.'},()=>{$('ikc').textContent=location.host+location.pathname});
+ z.onclick=async()=>{
+  if(!chrome){location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end';
+   setTimeout(()=>{if(!document.hidden)say(hand,'Otwórz w Chrome')},2500);return}
+  if(!ready)return;
+  const e=ready;ready=null;say('Proszę potwierdzić w okienku: „Zainstaluj” albo „Dodaj”.');e.prompt();
+  const {outcome}=await e.userChoice;
+  if(!added)say(outcome==='accepted'?'Ikona się dodaje. Za chwilę pojawi się na ekranie telefonu.':'Ikona nie została dodana. Można odświeżyć stronę i spróbować ponownie.')};
+}}
+// Kafelek „Radio” (strona.py dokleja to do wersji na GitHubie), od 29.12.2026 widoczny dla wszystkich.
+try{(()=>{
+const STACJE=[
+ ['Radio ZET','https://zt02.cdn.eurozet.pl/zet-old.mp3','ZET','#ff9d8f','logo-radio-zet.png'],
+ ['RMF FM','https://rs6-krk2.rmfstream.pl/rmf_fm','RMF','#ffe07a','logo-rmf-fm.png'],
+ ['RMF Classic','https://rs6-krk2.rmfstream.pl/rmf_classic','CL','#d3c6ff','logo-rmf-classic.png'],
+ ['TOK FM','https://radiostream.pl/tuba10-1.mp3','TOK','#9fdcff','logo-tok-fm.png'],
+ ['Złote Przeboje','https://radiostream.pl/tuba8920-1.mp3','ZP','#ffc56b','logo-zlote-przeboje.png'],
+ ['Radio Pogoda','https://radiostream.pl/tuba140-1.mp3','POG','#b4eba6','logo-radio-pogoda.png']];
+// Logo stacji (źródła: radio-logo.md); gdy pliku brakuje albo się nie wczyta, zostaje znaczek z literami
+const znak=s=>{const o=mk('span',s[2],'rzn');o.style.setProperty('--k',s[3]);o.setAttribute('aria-hidden','true');if(s[4]){const i=new Image();i.alt='';i.onload=()=>{o.replaceChildren(i);o.classList.add('logo')};i.src=s[4]}return o};
+const adr=new URL(location.href),q=adr.searchParams.get('radio');
+if(q){adr.searchParams.delete('radio');try{history.replaceState(history.state,'',adr)}catch{}}
+IK.x='<path d="M18 6 6 18M6 6l12 12"/>';IK.play='<path d="M7 4v16l13-8z" fill="currentColor"/>';IK.stop='<rect width="14" height="14" x="5" y="5" rx="1.5" fill="currentColor"/>';
+IK.radio='<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>';
+DZ.Radio=['radio','#8fe3c0'];
+const ra=new Audio(),okno=$('rad'),ZLE='Ta stacja teraz nie odpowiada. Proszę wybrać inną albo spróbować za chwilę.';ra.preload='none';
+let gra=null,ost=null,slychac=false,proba=0,zegar=0,ekran=null;
+// Pasek odtwarzania nad dolnymi przyciskami: znaczek i nazwa stacji (otwierają listę stacji) oraz ikona play albo stop.
+// Zostaje po zatrzymaniu, żeby można było włączyć tę samą stację jeszcze raz.
+const pas=mk('div'),opis=mk('button'),wyl=mk('button'),zam=mk('button');pas.id='rpas';pas.hidden=true;pas.setAttribute('role','group');pas.setAttribute('aria-label','Radio');
+opis.type=wyl.type=zam.type='button';zam.id='rzam';zam.setAttribute('aria-label','Zamknij radio');zam.append(ik('x'));opis.id='rop';wyl.id='rgr';pas.append(opis,wyl,zam);$('bar').prepend(pas);
+const guziki=STACJE.map(s=>{const b=mk('button');b.type='button';b.onclick=()=>gra===s?koniec():wlacz(s);$('rads').append(b);return b});
+dzial($('radh'),'Radio');
+const stan=t=>{
+ STACJE.forEach((s,i)=>{const on=gra===s;guziki[i].replaceChildren(znak(s),mk('span',s[0]),ik(on?'stop':'play'));guziki[i].setAttribute('aria-label',on?'Wyłącz '+s[0]:'Włącz '+s[0]);guziki[i].classList.toggle('on',on);});
+ const o=gra?(slychac?'Gra: ':'Łączę: ')+gra[0]:'';
+ $('radm').textContent=t||(gra?o+(slychac?'. Będzie grać także podczas przeglądania wiadomości.':'…'):'Proszę wybrać stację.');
+ pas.hidden=!ost;document.documentElement.classList.toggle('gra',!!ost);if(!ost)return;
+ const nap=mk('span');nap.append(mk('b',ost[0]),mk('small',gra?(slychac?'Gra na żywo':'Łączę…'):'Zatrzymane'));opis.replaceChildren(znak(ost),nap);
+ wyl.replaceChildren(ik(gra?'stop':'play'));wyl.setAttribute('aria-label',(gra?'Zatrzymaj ':'Włącz ')+ost[0])};
+// Bez tego telefon po chwili sam gasi ekran, a wtedy strona nie odróżnia tego od wyjścia i wyłącza radio
+const swiec=async()=>{if(ekran||!navigator.wakeLock)return;try{const e=await navigator.wakeLock.request('screen');if(!gra){e.release();return}ekran=e;e.addEventListener('release',()=>{if(ekran===e)ekran=null})}catch{}};
+const koniec=t=>{clearTimeout(zegar);gra=null;slychac=false;ra.pause();ra.removeAttribute('src');ra.load();if(ekran){ekran.release().catch(()=>{});ekran=null}
+ stan(t);if(t&&!okno.open)msg(t)};
+const lacz=()=>{const s=gra;slychac=false;stan();clearTimeout(zegar);zegar=setTimeout(zle,15000);ra.src=s[1];
+ ra.play().catch(e=>{if(gra!==s||e.name==='AbortError')return;if(e.name==='NotAllowedError')koniec('Proszę nacisnąć stację jeszcze raz.');else zle()})};
+// Gdy grało i się urwało, raz próbuje połączyć się sam; potem mówi, że stacja nie odpowiada
+const zle=()=>{if(!gra)return;if(proba){proba=0;lacz()}else koniec(ZLE)};
+const wlacz=s=>{stop();msg('');gra=ost=s;proba=0;lacz();swiec()};
+ra.onplaying=()=>{if(!gra)return;clearTimeout(zegar);slychac=true;proba=1;stan()};
+ra.onwaiting=()=>{if(!gra||!slychac)return;slychac=false;stan();clearTimeout(zegar);zegar=setTimeout(zle,15000)};
+ra.onerror=ra.onended=()=>{if(gra&&ra.hasAttribute('src'))zle()};
+// Zatrzymanie z zewnątrz, np. telefon dzwoni albo ktoś wyjął słuchawki
+ra.onpause=()=>{if(gra&&slychac&&!ra.ended&&!ra.error)koniec()};
+wyl.onclick=()=>gra?koniec():wlacz(ost);opis.onclick=()=>pokaz();
+// Krzyżyk zatrzymuje radio i chowa pasek; pasek wraca po wybraniu stacji w kafelku
+zam.onclick=()=>{ost=null;koniec();$('go').focus({preventScroll:true})};$('radx').onclick=()=>okno.close();
+// Radio i czytanie nigdy naraz
+document.addEventListener('click',e=>{if(gra&&e.target.closest?.('#all,.glos'))koniec()},true);
+au.addEventListener('play',()=>{if(gra)koniec()});
+// Wyjście ze strony wyłącza radio
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&gra)koniec()});
+addEventListener('pagehide',()=>{if(gra)koniec()});
+// Kafelek na końcu każdej listy działów; listy powstają od nowa przy zmianie działu
+const pokaz=()=>{$('menu').close();msg('');stan();okno.showModal();okno.scrollTop=0};
+const kafelki=()=>{for(const p of[$('nav'),$('mp'),...document.querySelectorAll('#list .pick')]){if(!p.children.length||p.querySelector('.krad'))continue;
+ const b=mk('button',null,'krad');dzial(b,'Radio');b.type='button';b.onclick=pokaz;p.append(b)}};
+const ob=new MutationObserver(kafelki);for(const i of['nav','mp','list'])ob.observe($(i),{childList:true});
+stan();kafelki();
+})()}catch(e){console.error('Radio:',e)}
+}
+
+// Po powrocie do strony otwartej dawniej niż pół godziny temu wczytuje świeże wydanie
+const start=Date.now();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-start>18e5&&document.querySelector('article')&&!document.querySelector('article.now'))location.reload()});
+</script></body></html>
